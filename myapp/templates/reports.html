@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatório{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="row g-3 align-items-center bg-light p-4 rounded shadow mb-4">
+        <!-- Filtro de status -->
+        <div class="col-md-2">
+            <label for="statusFilter" class="form-label">Status Locação</label>
+            <form action="{% url 'reports' %}">
+                <select name="is_locate" id="statusFilter" class="form-select" onchange="this.form.submit()">
+                    <option value="">Todos</option>
+                    <option value="True" {% if request.GET.is_locate == 'True' %}selected{% endif %}>Locado</option>
+                    <option value="False" {% if request.GET.is_locate == 'False' %}selected{% endif %}>Não Locado</option>
+                </select>
+            </form>
+        </div>
+        <div class="col-md-1">
+            <label for="idReset" class="form-label">Resetar</label>
+            <a class="btn btn-danger" href="{% url 'reports' %}">
+                <i class="fas fa-window-close"></i>
+            </a> 
+        </div> 
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Registro Inicial</th>
+                    <th>Registro Final</th>
+                    <th>Cliente</th>
+                    <th>Código</th>
+                    <th>Imóvel</th>
+                    <th>Valor</th>
+                    <th>Locado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for immobile in immobiles %}
+                <tr>
+                    <td>{{ immobile.id }}</td>
+                    <td>
+                        {% for location in immobile.reg_location.all %}
+                            {{ location.dt_start|date:"d/m/Y" }}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for location in immobile.reg_location.all %}
+                            {{ location.dt_end|date:"d/m/Y" }}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for location in immobile.reg_location.all %}
+                            {{ location.client }}
+                        {% endfor %}
+                    </td>
+                    <td>{{ immobile.code }}</td>
+                    <td>{{ immobile.type_item }}</td>
+                    <td>R$ {{ immobile.price }}</td>
+                    <td>
+                        {% if immobile.is_locate %}
+                            <i class="fas fa-check-circle text-success fa-2x"></i>
+                        {% else %}
+                            <i class="fas fa-minus-circle text-danger fa-2x"></i>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

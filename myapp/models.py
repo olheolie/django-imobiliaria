@@ -1,5 +1,7 @@
-from datetime import datetime
 from django.db import models
+from datetime import date
+
+
 
 # Create your models here.
 # Cadastro de CLientes
@@ -54,7 +56,7 @@ class RegisterLocation(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE)
     dt_start = models.DateTimeField('Inicio')
     dt_end = models.DateTimeField('Fim')
-    create_at = models.DateField(default=datetime, blank=True)
+    create_at = models.DateField(default=date.today, blank=True, null=True)
     
     def __str__(self):
         return "{} - {}".format(self.client, self.immobile)
